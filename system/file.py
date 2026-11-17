@@ -39,6 +39,9 @@ def move_file(src, dst, mkdirs=True, metadata=True):
     같은 드라이브 내라면 os.rename으로 옮기고(이게 더욱 빠름),
     다른 드라이브라면 copy_file(src, dst)로 파일을 복사하고 src 파일을 os.remove로 삭제한다.
     """
+    if os.path.exists(dst):
+        raise FileExistsError(f"이미 파일이 존재합니다: {dst}")
+
     # 같은 드라이브라면 os.rename으로 빠르게 옮김 
     if os.path.splitdrive(src)[0].lower() == os.path.splitdrive(dst)[0].lower():
         if mkdirs:
@@ -55,6 +58,9 @@ def copy_dir(src, dst, metadata=True):
     src 폴더를 dst로 통째로, 재귀적으로 복사한다.
     src, dst는 절대경로이다.
     """
+    if os.path.exists(dst):
+        raise FileExistsError(f"이미 폴더가 존재합니다: {dst}")
+
     SystemValues.bottom_progress_msg = "파일 복사 중"
     SystemValues.bottom_progress_max = 0
     SystemValues.bottom_progress_val = 0
@@ -90,6 +96,9 @@ def move_dir(src, dst, mkdirs=True, metadata=True):
     다른 드라이브라면 copy_dir을 실행후 원본 폴더는 제거한다.
     """
     # 같은 드라이브라면 os.rename으로 빠르게 옮김
+    if os.path.exists(dst):
+        raise FileExistsError(f"이미 폴더가 존재합니다: {dst}")
+
     if os.path.splitdrive(src)[0].lower() == os.path.splitdrive(dst)[0].lower():
         SystemValues.bottom_progress_visible = False # 이땐 하단바 보여줄 필요가 없다.
         if mkdirs:
@@ -98,9 +107,7 @@ def move_dir(src, dst, mkdirs=True, metadata=True):
         return
 
     """ 아래 코드는 copy_dir을 그대로 갖고와서 일부 수정한 것이다. """
-
-    # 다른 드라이브라서 파일을 하나씩 옮겨야 할 때만 아랫줄을 켠다.
-    SystemValues.bottom_progress_visible = True
+    SystemValues.bottom_progress_visible = True # 다른 드라이브라서 파일을 하나씩 옮겨야 할 때만 진행률이 보이게 한다.
     SystemValues.bottom_progress_msg = "파일 이동 중"
     SystemValues.bottom_progress_max = 0
     SystemValues.bottom_progress_val = 0
