@@ -3,7 +3,6 @@ from time import sleep, time
 
 from system.SystemValues import SystemValues
 from system.compare import CompareResult, compare
-from system.depth import get_depth
 from system.path import cut_path
 from system.filecmp_modified import cmp_shallow, do_cmp
 
@@ -115,7 +114,7 @@ def aftercheck_files_copy(org_path, tar_path, files: list, fast_scan=True):
     SystemValues.top_progress_max = len(files)
 
     for src in files:
-        cut = cut_path(src, get_depth(org_path))
+        cut = cut_path(src, org_path)
         dst = os.path.join(tar_path, cut)
         SystemValues.top_progress_path = src
 
@@ -153,7 +152,7 @@ def aftercheck_files_renew(org_path, tar_path, files: list, fast_scan=True):
 
     # 여기서부터 
     for dst in files:
-        cut = cut_path(dst, get_depth(tar_path))
+        cut = cut_path(dst, tar_path)
         src = os.path.join(org_path, cut)
         SystemValues.top_progress_path = cut
         # 여기까지가 aftercheck_files_copy와 다른 부분
@@ -211,7 +210,7 @@ def aftercheck_dirs_copy(org_path, tar_path, dirs: list, fast_scan=True) -> Comp
     SystemValues.top_progress_max = len(dirs)
     
     for src in dirs:
-        cut = cut_path(src, get_depth(org_path))
+        cut = cut_path(src, org_path)
         dst = os.path.join(tar_path, cut)
         SystemValues.top_progress_path = src
         

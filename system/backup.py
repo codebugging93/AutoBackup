@@ -3,7 +3,6 @@ from pathlib import Path
 from time import sleep, time
 
 from system.SystemValues import SystemValues
-from system.depth import get_depth
 from system.compare import CompareResult
 from system.path import cut_path, merge_path
 from system.file import copy_dir, copy_file, move_dir, move_file
@@ -70,7 +69,7 @@ def remove_files(root, files: list | set):
     SystemValues.top_progress_val = 0  
     SystemValues.top_progress_max = len(files)
     for src in files:
-        cut = cut_path(src, get_depth(root))
+        cut = cut_path(src, root)
         dst = os.path.join(Trashbin.get_remove_path(), cut)
         SystemValues.top_progress_path = src
         try:
@@ -87,7 +86,7 @@ def copy_files(org_path, tar_path, files: list | set):
     SystemValues.top_progress_val = 0  
     SystemValues.top_progress_max = len(files)
     for src in files:
-        cut = cut_path(src, get_depth(org_path))
+        cut = cut_path(src, org_path)
         dst = os.path.join(tar_path, cut)
         SystemValues.top_progress_path = src
         try:
@@ -109,7 +108,7 @@ def renew_files(org_path, tar_path, files: list):
     SystemValues.top_progress_val = 0  
     SystemValues.top_progress_max = len(files)
     for dst in files:
-        cut = cut_path(dst, get_depth(tar_path))
+        cut = cut_path(dst, tar_path)
         src = os.path.join(org_path, cut)
         SystemValues.top_progress_path = cut
         try:
@@ -127,7 +126,7 @@ def remove_dirs(root, dirs: list):
     SystemValues.top_progress_max = len(dirs)
     for src in dirs: 
         # src 폴더를 dst로 옮겨야함
-        cut = cut_path(src, get_depth(root))
+        cut = cut_path(src, root)
         dst = os.path.join(Trashbin.get_remove_path(), cut)
         SystemValues.top_progress_path = src
         try:
@@ -146,7 +145,7 @@ def copy_dirs(org_path, tar_path, dirs: list):
     SystemValues.top_progress_max = len(dirs)
     for src in dirs: 
         # src 폴더를 dst로 통복사함
-        cut = cut_path(src, get_depth(org_path))
+        cut = cut_path(src, org_path)
         dst = os.path.join(tar_path, cut)
         SystemValues.top_progress_path = src
         try:

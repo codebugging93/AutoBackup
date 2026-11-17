@@ -3,7 +3,6 @@
 import os
 import stat
 from pathlib import Path
-from system.depth import DepthError, get_depth, split_path
 
 
 PREFIX_MAX_PATH = "\\\\?\\"
@@ -35,37 +34,37 @@ def is_dest_in_src(src, dst):
     return dst.startswith(src)
 
 
-def cut_path(path, depth):
-    """ 
-    path에서 depth만큼 경로를 앞부분에서 자름.
-    
-    path = "A/B/C"이고 depth=1이면
-    결과는 "B/C" 
-    
-    depth = 0이면 변화 X
+def split_path(path_string) -> list:
     """
-    # 음수이면 예외
-    if depth < 0:
-        raise DepthError(depth)
+    경로를 경로 구분자를 기준으로 쪼개어 리스트로 저장
+    복호화는 Path(*path_list)
 
-    # 경로를 자름
-    tree = split_path(path)
-    tree = tree[depth:]
+    "/storage/emulated/0/DCIM/abcde.txt"는 
+    ['\\', 'storage', 'emulated', '0', 'DCIM', 'abcde.txt']가 됨
+    """
+    p = Path(path_string)
+    return list(p.parts)
 
+
+def cut_path(path, path_to_cut):
+    """
+    path의 앞부분에서 path_to_cut만큼 잘라낸 상대경로를 반환함.
+
+    path = "D:/A/B/C", path_to_cut = "D:/A"이면
+    결과는 "B/C"
+    path = "D:/A/B/C", path_to_cut = "D:/"이면
+    결과는 "A/B/C"
+    path와 path_to_cut이 같으면 결과는 ""
+    """
+    cut_count = len(split_path(path_to_cut))
+    tree = split_path(path)[cut_count:]
+    
+    # tree가 비어 있으면 ""가 된다.
     if len(tree) > 0:
-        return str(Path(*tree)) # 상대 경로로 만듦
+        return merge_path(*tree) # 상대 경로로 만듦
     else:
         return "" # len(tree) == 0일때는 아무것도 남지 않았으므로 공백으로 둠.
 
-    # try:
-    #     newpath = tree[0]
-    # except IndexError:
-    #     return ""
-
-    # for f in tree[1:]:
-    #     newpath = newpath + os.sep + f
-
-    # return newpath
 
 
 def merge_path(*paths):
@@ -232,13 +231,12 @@ def get_files_relpath(path) -> list:
     depth는 오름차순이다.
     """
     path = os.path.normpath(path)
-    path_depth = get_depth(path)
     result = []
 
     for root, dirs, files in os.walk(path):
         for i in files:
             file_path = os.path.join(root, i)
-            cut = cut_path(file_path, path_depth) 
+            cut = cut_path(file_path, path) 
             result.append(cut) 
 
     return result
@@ -250,11 +248,10 @@ def get_dirs_relpath(path) -> list:
     depth는 오름차순이다.
     """
     path = os.path.normpath(path)
-    path_depth = get_depth(path)
     result = []
 
     for root, dirs, files in os.walk(path):
-        cut = cut_path(root, path_depth) 
+        cut = cut_path(root, path) 
         result.append(cut) 
 
     return result

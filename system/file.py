@@ -1,7 +1,6 @@
 import shutil
 import os
 
-from system.depth import get_depth
 from system.SystemValues import SystemValues
 from system.path import cut_path, merge_path
 
@@ -65,9 +64,8 @@ def copy_dir(src, dst, metadata=True):
     for _, _, files in os.walk(src):
         SystemValues.bottom_progress_max += len(files)
 
-    src_depth = get_depth(src)
     for src_dir, dirs, files in os.walk(src):
-        cut = cut_path(src_dir, src_depth) 
+        cut = cut_path(src_dir, src) 
         dst_dir = merge_path(dst, cut) # 복사 목적지 경로
         # src의 내부 폴더 src_dir을 dst의 내부 폴더 dst_dir로 복사함
 
@@ -112,9 +110,8 @@ def move_dir(src, dst, mkdirs=True, metadata=True):
     for _, _, files in os.walk(src):
         SystemValues.bottom_progress_max += len(files)
 
-    src_depth = get_depth(src)
     for src_dir, dirs, files in os.walk(src, topdown=False):
-        cut = cut_path(src_dir, src_depth) 
+        cut = cut_path(src_dir, src) 
         dst_dir = merge_path(dst, cut) # 복사 목적지 경로
         # src의 내부 폴더 src_dir을 dst의 내부 폴더 dst_dir로 복사함
 
