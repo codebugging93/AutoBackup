@@ -594,6 +594,7 @@ def run_backup():
     # 진행 화면: 윗줄은 backup/aftercheck가 단계별로 채우고,
     # 아랫줄은 폴더를 복사/삭제할 때만 backup이 켠다.
     SystemValues.progress_start_time = time()
+    SystemValues.top_progress_msg = "백업 준비 중"
     UiUpdater.start()
 
     remain = 0 # 백업되지 않고 남은 항목 수
