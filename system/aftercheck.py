@@ -119,6 +119,9 @@ def aftercheck_files_copy(org_path, tar_path, files: list, fast_scan=True):
         SystemValues.top_progress_path = src
 
         try: 
+            # compare_one_file의 구현을 복사해온 것. 
+            # 여기서는 stat을 다시 호출하는게 신뢰도가 높다.
+
             # 1단계: 크기와 수정시간만으로 빠르게 판정을 시도한다.
             is_same = None
             if fast_scan:
@@ -158,6 +161,9 @@ def aftercheck_files_renew(org_path, tar_path, files: list, fast_scan=True):
         # 여기까지가 aftercheck_files_copy와 다른 부분
 
         try: 
+            # compare_one_file의 구현을 복사해온 것. 
+            # 여기서는 stat을 다시 호출하는게 신뢰도가 높다.
+
             # 1단계: 크기와 수정시간만으로 빠르게 판정을 시도한다.
             is_same = None
             if fast_scan:
