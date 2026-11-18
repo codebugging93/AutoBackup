@@ -218,10 +218,6 @@ def aftercheck_dirs_copy(org_path, tar_path, dirs: list, fast_scan=True) -> Comp
             failed_result.dirs_copy.append(src)
             continue
 
-        # 다양한 결과가 나오게 됨
-        # TODO: compare도 top_progress_*를 쓰므로 진행바가 겹친다.
-        #   여기서는 폴더 단위(top_progress_max = len(dirs))로 세는데,
-        #   compare가 top_progress_max를 0으로 만들고 val/path를 파일 단위로 덮어써서 숫자가 엉킨다.
         _result = compare(src, dst, fast_scan=fast_scan)
         failed_result.dirs_copy.extend(_result.dirs_copy)
         failed_result.dirs_rmv.extend(_result.dirs_rmv)
@@ -229,5 +225,4 @@ def aftercheck_dirs_copy(org_path, tar_path, dirs: list, fast_scan=True) -> Comp
         failed_result.files_rmv.extend(_result.files_rmv)
         failed_result.files_renew.extend(_result.files_renew)
         SystemValues.top_progress_val += 1
-
     return failed_result
